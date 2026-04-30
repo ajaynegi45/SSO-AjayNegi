@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+
+# Environment files (keep .env for docker-compose, exclude local overrides)
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# MongoDB data (if running locally outside Docker)
+data/
+
+# AI Agents
+.agents
+skills-lock.json
+
+
+.venv
+__pycache__
+path
+graphify-out
+
+node_modules
+.turbo
+.next
+dist
+dist-ssr
+*.local
+.cache
+server/dist
+public/dist
