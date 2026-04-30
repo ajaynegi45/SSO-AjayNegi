@@ -3,9 +3,8 @@ import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import config from "./config/config.js";
-import { initializeKeys } from "./lib/keys.js";
+import {initializeKeys} from "./lib/keys.js";
 import Client from "./models/Client.js";
-import oidcService from "./services/oidcService.js";
 import oidcController from "./controllers/oidcController.js";
 
 // Route imports
@@ -22,13 +21,13 @@ const app = express();
 
 // Middleware
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({extended: true}));
 app.use(cookieParser());
 app.use(
-  cors({
-    origin: config.corsOrigins,
-    credentials: true,
-  })
+    cors({
+        origin: config.corsOrigins,
+        credentials: true,
+    })
 );
 
 // OIDC Discovery
@@ -36,7 +35,7 @@ app.get("/.well-known/openid-configuration", (req, res) => oidcController.getDis
 
 // Health check
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", service: "auth_app" });
+    res.json({status: "ok", service: "auth_app"});
 });
 
 // Routes
@@ -51,19 +50,19 @@ app.use(profileRoutes);
 
 // Global Error Handler (Express 5)
 app.use((err, req, res, next) => {
-  console.error(`[Error] ${req.method} ${req.url}:`, err);
-  const status = err.status || 500;
-  res.status(status).json({
-    error: err.name || "server_error",
-    error_description: err.message || "Internal server error",
-  });
+    console.error(`[Error] ${req.method} ${req.url}:`, err);
+    const status = err.status || 500;
+    res.status(status).json({
+        error: err.name || "server_error",
+        error_description: err.message || "Internal server error",
+    });
 });
 
 async function loadClients() {
-  for (const c of config.clients) {
-    await Client.findOneAndUpdate({ clientId: c.clientId }, c, { upsert: true, new: true });
-  }
-  console.log(`[auth_app] Loaded ${config.clients.length} registered clients`);
+    for (const c of config.clients) {
+        await Client.findOneAndUpdate({clientId: c.clientId}, c, {upsert: true, new: true});
+    }
+    console.log(`[auth_app] Loaded ${config.clients.length} registered clients`);
 }
 
 mongoose.connect(config.mongodbUri).then(async () => {
@@ -71,10 +70,10 @@ mongoose.connect(config.mongodbUri).then(async () => {
     await initializeKeys();
     await loadClients();
     app.listen(config.port, "0.0.0.0", () => {
-      console.log(`[auth_app] Identity Provider running on port ${config.port}`);
+        console.log(`[auth_app] Identity Provider running on port ${config.port}`);
     });
-  })
-  .catch((err) => {
-    console.error("[auth_app] MongoDB connection error:", err.message);
-    process.exit(1);
-  });
+})
+    .catch((err) => {
+        console.error("[auth_app] MongoDB connection error:", err.message);
+        process.exit(1);
+    });
