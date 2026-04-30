@@ -45,6 +45,16 @@ class AuthService {
     if (session) await AppSession.deleteOne({ _id: session._id });
     return buildLogoutUrl({ idTokenHint, postLogoutRedirectUri: config.postLogoutRedirectUri });
   }
+
+  async handleFrontChannelLogout(iss, sid) {
+    if (iss !== config.issuerUrl) {
+      throw new Error("Invalid issuer");
+    }
+
+    if (sid) {
+      await AppSession.deleteMany({ sid });
+    }
+  }
 }
 
 export default new AuthService();

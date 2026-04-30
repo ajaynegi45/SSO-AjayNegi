@@ -32,7 +32,10 @@ class AuthController {
   async getSession(req, res) {
     const sessionId = req.cookies.fitness_session;
     const session = await authService.getSession(sessionId);
-    if (!session) return res.status(401).json({ authenticated: false });
+    if (!session) {
+      if (sessionId) res.clearCookie("fitness_session", { path: "/" });
+      return res.status(401).json({ authenticated: false });
+    }
     res.json({ authenticated: true, user: { id: session.userId, email: session.email, name: session.name } });
   }
 
@@ -47,6 +50,19 @@ class AuthController {
     const url = await authService.logout(sessionId);
     res.clearCookie("fitness_session");
     res.json({ logoutUrl: url });
+  }
+
+  async frontChannelLogout(req, res) {
+    try {
+      const { iss, sid } = req.query;
+      await authService.handleFrontChannelLogout(iss, sid);
+      res.clearCookie("fitness_session", { path: "/" });
+      res.set("Cache-Control", "no-cache, no-store");
+      return res.status(200).send("OK");
+    } catch (err) {
+      console.error("[Fitness AuthController] frontChannelLogout error:", err);
+      return res.status(200).send("OK");
+    }
   }
 }
 

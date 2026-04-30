@@ -78,6 +78,7 @@ class AuthController {
     try {
       const { iss, sid } = req.query;
       await authService.handleFrontChannelLogout(iss, sid);
+      res.clearCookie("health_session", { path: "/" });
       res.set("Cache-Control", "no-cache, no-store");
       return res.status(200).send("OK");
     } catch (err) {
